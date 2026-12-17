@@ -1,4 +1,3 @@
-[build]
-  publish = ".
-[functions]
+[#bbuild]
+	publish = "."[functions]
   directory = "netlify/functions"
