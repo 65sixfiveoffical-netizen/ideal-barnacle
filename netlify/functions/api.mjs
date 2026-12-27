@@ -25,7 +25,7 @@ const clean = (s) => String(s || '').replace(/[^\w-]/g, '');
 function decAdmin(enc) {
   const str = atob(enc);
   let out = '';
-  for (let i = 0; i < str.length; i++) out += String.fromCharCode(str.charCodAt(h�� ^ 0x5A);
+  for (let i = 0; i < str.length; i++) out += String.fromCharCode(str.charCodeAt(i) ^ 0x5A);
   return out;
 }
 const ADMIN_CODE = decAdmin(ADMIN_ENC);
@@ -52,10 +52,18 @@ export default async (req) => {
       const kind = u.searchParams.get('kind') === 'clips' ? 'clips' : 'tracks';
       const { blobs } = await store.list({ prefix: 'm/' + kind + '/' });
       const rows = await Promise.all(blobs.map((b) => store.get(b.key, { type: 'json' })));
-      return J(rows.filter(Boolean).sort((a, b) => b.t - a.t).map(({ owner, ...x }) => ({
-        ...x,
-        mine: !!me && owner === me,
-      })));
+      return J(rows.filter(Boolean).sort((a, b) => b.t - a.t).map(({ owner, ...x }) => {
+        const L = x.likes && typeof x.likes === 'object' ? x.likes : {};
+        const D = x.dislikes && typeof x.dislikes === 'object' ? x.dislikes : {};
+        return {
+          ...x,
+          likes: Object.keys(L).length,
+          dislikes: Object.keys(D).length,
+          liked: !!me && !!L[me],
+          disliked: !!me && !!D[me],
+          mine: !!me && owner === me,
+        };
+      }));
     }
 
     // ---------- админ логин ----------
@@ -174,9 +182,9 @@ export default async (req) => {
         if (!part) continue;
         const data = new Uint8Array(part);
         const chunkStart = ci * CH;
-        const cs = Math.floor(c, chunkStart);
+        const cs = Math.max(s, chunkStart);
         const ce = Math.min(e, chunkStart + data.length - 1);
-        for(let i = cs; i <= ce; ++) out[oi++] = data[i - chunkStart];
+        for (let i = cs; i <= ce; i++) out[oi++] = data[i - chunkStart];
       }
 
       const full = !rg && m.n === 1;
@@ -193,7 +201,7 @@ export default async (req) => {
       });
     }
 
-    // ---------- лайк ----------
+    // ---------- лайк / дизлайк ----------
     if (p[0] === 'like' && req.method === 'POST') {
       if (!me) return J({ e: 'cid' }, 400);
       const b = await req.json();
@@ -201,11 +209,21 @@ export default async (req) => {
       const key = 'm/' + kind + '/' + clean(b.id);
       const m = await store.get(key, { type: 'json' });
       if (!m) return J({ e: 'no' }, 404);
-      m.likes = m.likes || {};
-      if (m.likes[me]) delete m.likes[me];
-      else m.likes[me] = true;
+      const dis = !!b.dis;
+      const A = dis ? 'dislikes' : 'likes';
+      const O = dis ? 'likes' : 'dislikes';
+      if (!m[A] || typeof m[A] !== 'object') m[A] = {};
+      if (!m[O] || typeof m[O] !== 'object') m[O] = {};
+      if (m[A][me]) delete m[A][me];
+      else { m[A][me] = true; delete m[O][me]; }
       await store.setJSON(key, m);
-      return J({ ok: 1, likes: Object.keys(m.likes).length, mine: !!m.likes[me] });
+      return J({
+        ok: 1,
+        likes: Object.keys(m.likes).length,
+        dislikes: Object.keys(m.dislikes).length,
+        mine: !!m.likes[me],
+        mineD: !!m.dislikes[me],
+      });
     }
 
     // ---------- редактирование трека (название/автор) ----------
@@ -238,6 +256,7 @@ export default async (req) => {
         t: Date.now(),
         owner: me,
         likes: {},
+        dislikes: {},
       });
       return J({ id });
     }
@@ -246,6 +265,7 @@ export default async (req) => {
     if ((p[0] === 'update' || p[0] === 'delete') && req.method === 'POST') {
       if (!me) return J({ e: 'cid' }, 400);
       const b = await req.json();
+      const kind = b.kind === 'clips' ? 'clips' : 'tracks';
       const key = 'm/' + kind + '/' + clean(b.id);
       const m = await store.get(key, { type: 'json' });
       if (!m) return J({ e: 'no' }, 404);
