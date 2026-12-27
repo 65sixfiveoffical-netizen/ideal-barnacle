@@ -110,8 +110,10 @@ nav button.on{background:var(--pr);color:var(--onpr)}
 .modal header{padding:14px;border-bottom:1px solid var(--sf2);display:flex;justify-content:space-between;align-items:center}
 .modal .close{background:none;border:0;color:#fff;font-size:24px}
 .modal .body{flex:1;padding:14px;overflow-y:auto}
-.modal .row{margin-bottom:12px}
+.modal .row{margin-bottom:12px;display:block}
+.modal .row input{width:100%}
 .modal label{display:block;font-size:13px;color:var(--mu);margin-bottom:6px}
+.prev{width:72px;height:72px;border-radius:16px;object-fit:cover;background:var(--sf2);display:block}
 
 /* ---------- Полноэкранное видео ----------*/
 .fs{position:fixed;inset:0;background:#000;z-index:300;display:none;flex-direction:column}
@@ -183,6 +185,29 @@ svg{width:1em;height:1em;fill:currentColor;vertical-align:middle;pointer-events:
  <div class="list" id="admlist">Загрузка…</div>
 </div>
 
+<!-- Выбор плейлиста -->
+<div class="modal" id="plpick">
+ <header><h3>Добавить в плейлист</h3><button class="close" id="plpickclose"><svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button></header>
+ <div class="body">
+  <div id="plpicklist"></div>
+  <div class="row"><label>Новый плейлист</label><input id="plpicknew" placeholder="название"></div>
+  <button class="btn" id="plpickcreate">＋ Создать и добавить</button>
+  <div class="note">Плейлисты приватные — хранятся только на твоём устройстве.</div>
+ </div>
+</div>
+
+<!-- Публикация: подтверждение и информация -->
+<div class="modal" id="pubmodal">
+ <header><h3>Публикация трека</h3><button class="close" id="pubclose"><svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button></header>
+ <div class="body">
+  <div class="row"><label>Название</label><input id="pubname" maxlength="120" placeholder="как называется трек"></div>
+  <div class="row"><label>Автор</label><input id="pubauthor" maxlength="60" placeholder="кто поёт (необязательно)"></div>
+  <div class="row"><label>Обложка</label><label class="btn">Выбрать картинку<input type="file" id="pubcover" accept="image/*" hidden></label><img class="prev" id="pubprev" alt="" hidden></div>
+  <div class="note">После публикации трек увидят все пользователи по ссылке. Отменить можно кнопкой «×» в списке.</div>
+  <div class="row"><button class="btn" id="pubgo">Опубликовать</button><button class="btn" id="pubcancel" style="background:var(--tn);color:var(--tx)">Отмена</button></div>
+ </div>
+</div>
+
 <!-- Полноэкранное видео -->
 <div class="fs" id="fsplayer">
  <button class="fs-close" id="fsclose"><svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
@@ -210,7 +235,7 @@ const tx=m=>db.transaction('i',m).objectStore('i');
 const all=()=>new Promise(r=>{if(!db)return r([]);const q=tx('readonly').getAll();q.onsuccess=()=>r(q.result);q.onerror=()=>r([])});
 const put=o=>new Promise(r=>{if(!db)return r();const q=tx('readwrite').put(o);q.onsuccess=r;q.onerror=r});
 const del=id=>new Promise(r=>{if(!db)return r();const q=tx('readwrite').delete(id);q.onsuccess=r;q.onerror=r});
-const tracks=()=>items.filter(i=>i.type==='audio'||i.type==='url');
+const tracks=()=>{const L=items.filter(i=>i.type==='audio'||i.type==='url');return L.concat(shared.filter(s=>!L.some(i=>(i.did&&i.did===s.did)||(s.mine&&i.name===s.name&&(i.author||'')===(s.author||'')))))};
 const videos=()=>items.filter(i=>i.type==='video');
 const fmt=s=>isFinite(s)?Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'):'0:00';
 const cleanName=n=>n.replace(/\.[^.]+$/,'');
@@ -291,7 +316,7 @@ async function act(a,id,k){
   const L=k==='t'?tracks():videos().concat(sclips),o=L.find(x=>x.id===id);if(!o)return;
   const col=k==='t'?'tracks':'clips';
   if(a==='del'){if(o.sh){await post('delete',{kind:col,id:o.did});await refresh()}else{await del(o.id);items=await all();draw()}return}
-  if(a==='pub'){if(!o.blob)return;toast('Загружаю…');const fid=await upl(o.blob),cv=o.cover?await upl(o.cover):'';await post('add',{kind:col,name:o.name,author:o.author||'',fileId:fid,coverId:cv});toast('Опубликовано');await refresh()}return
+  if(a==='pub'){openPublish(id);return}
  }catch(e){alert('Не вышло: '+(e.message||''))}finally{toast('')}
 }
 
@@ -368,20 +393,58 @@ function playPl(i){
  if(first===undefined){alert('Треки плейлиста не найдены');return}
  plq=q;play(first,0)
 }
+let plTarget=null;
 function addToPl(id){
- let t=curPl;
- if(t===null||t<0){
-  const list=pls.map((p,i)=>(i+1)+') '+p.name).join('\n');
-  const ans=prompt((list?list+'\n\n':'')+'Введи номер плейлиста или новое название:');if(!ans)return;
-  const n=parseInt(ans,10);
-  if(!isNaN(n)&&pls[n-1])t=n-1;
-  else{const nm=ans.trim().slice(0,40);if(!nm)return;pls.push({id:Date.now()+'',name:nm,tracks:[]});t=pls.length-1}
- }
- const p=pls[t];if(!p)return;
- if(!p.tracks.includes(id))p.tracks.push(id);
- savePls();draw();
- setTimeout(()=>toast('Добавлено в «'+p.name+'»'),10);
+ plTarget=id;
+ const box=$('plpicklist');
+ box.innerHTML=pls.length?pls.map((p,i)=>`<div class="item" data-pick="${i}"><div class="ic">${ic('list')}</div><b>${esc(p.name)}<span class="tag" style="display:block">${cnt(p.tracks)} трек. · 🔒 приватный</span></b></div>`).join(''):'<div class="empty">Плейлистов пока нет — создай ниже</div>';
+ $('plpicknew').value='';
+ $('plpick').classList.add('on');
 }
+function pickPl(i){
+ const p=pls[i],id=plTarget;
+ if(!p||!id)return;
+ if(!p.tracks.includes(id))p.tracks.push(id);
+ plTarget=null;savePls();draw();
+ $('plpick').classList.remove('on');
+ setTimeout(()=>{toast('Добавлено в «'+p.name+'»');setTimeout(()=>toast(''),2500)},10);
+}
+$('plpicklist').addEventListener('click',e=>{const it=e.target.closest('[data-pick]');if(!it)return;pickPl(+it.dataset.pick)});
+$('plpickcreate').onclick=()=>{const n=($('plpicknew').value||'').trim();if(!n){$('plpicknew').focus();return}pls.push({id:Date.now()+'',name:n.slice(0,40),tracks:[]});savePls();pickPl(pls.length-1)};
+$('plpickclose').onclick=()=>$('plpick').classList.remove('on');
+
+// ---------- публикация: подтверждение + обложка ----------
+let pubFor=null,pubCover=null;
+function openPublish(id){
+ const o=tracks().find(x=>x.id===id);
+ if(!o)return;
+ if(!o.blob){alert('Это трек-ссылка, его публиковать не нужно — он уже доступен по ссылке.');return}
+ pubFor=o;pubCover=o.cover||null;
+ $('pubname').value=o.name||'';
+ $('pubauthor').value=o.author||'';
+ const im=$('pubprev');
+ if(pubCover){im.src=URL.createObjectURL(pubCover);im.hidden=false}else{im.src='';im.hidden=true}
+ $('pubmodal').classList.add('on');
+}
+$('pubcover').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;pubCover=f;const im=$('pubprev');im.src=URL.createObjectURL(f);im.hidden=false};
+const pubClose=()=>$('pubmodal').classList.remove('on');
+$('pubclose').onclick=pubClose;$('pubcancel').onclick=pubClose;
+$('pubgo').onclick=async()=>{
+ const o=pubFor;if(!o)return;
+ const name=($('pubname').value||'').trim()||o.name;
+ const author=($('pubauthor').value||'').trim();
+ try{
+  toast('Загружаю…');
+  const fid=await upl(o.blob);
+  const cv=pubCover?await upl(pubCover):'';
+  const r=await post('add',{kind:'tracks',name,author,fileId:fid,coverId:cv});
+  o.name=name;o.author=author;if(pubCover)o.cover=pubCover;o.sh=1;o.did=r.id;
+  await put(o);items=await all();
+  pubClose();await refresh();draw();
+  setTimeout(()=>{toast('Опубликовано — теперь трек видят все');setTimeout(()=>toast(''),3000)},10);
+ }catch(e){setTimeout(()=>alert('Не вышло: '+(e.message||'')),10)}
+ finally{toast('')}
+};
 
 // ---------- отрисовка ----------
 function draw(){
