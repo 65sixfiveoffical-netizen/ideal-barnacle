@@ -23,7 +23,7 @@ button:active,.btn:active{transform:scale(.94)}
 .two{display:flex;gap:8px;margin-bottom:12px}
 .two button{flex:1;padding:12px;border-radius:20px;border:0;font-size:14px;font-weight:600}
 .pri{background:var(--pr);color:var(--onpr)}.ton{background:var(--tn);color:var(--tx)}
-.card{background:var(--sf);border-radius:22px;padding:14px 16px;font-size:14px;line-height:1.5;margin-bottom:12px;white-space:pre-wrap;min-height:64px}
+.card{background:var(--sf);border-radius:22px;padding:14px 16px;font-size:15px;line-height:1.55;margin-bottom:12px;white-space:pre-wrap;min-height:64px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
 .chip{flex:none;padding:9px 14px;border-radius:14px;background:var(--sf2);font-size:13px}
 .cover{width:min(70vw,260px);aspect-ratio:1;margin:18px auto 14px;border-radius:40px;background:linear-gradient(135deg,#6750a4,#cfbcff);display:flex;align-items:flex-end;justify-content:center;gap:5px;padding:24px;overflow:hidden;transition:border-radius .5s}
@@ -39,22 +39,27 @@ input[type=range]{width:100%;accent-color:var(--pr)}
 .ctl .pp{width:72px;height:72px;border-radius:26px;background:var(--pr);color:var(--onpr);font-size:28px;transition:border-radius .3s}
 .ctl .pp.pl{border-radius:50%}
 .ctl .act{color:var(--pr)}
-h3{margin:16px 4px 10px;font-size:17px}
-.btn{display:inline-block;padding:12px 16px;border-radius:18px;background:var(--pr);color:var(--onpr);font-weight:600;border:0;font-size:14px;margin:0 6px 8px 0}
+h3{margin:16px 4px 10px;font-size:18.5px}
+.btn{display:inline-block;padding:13px 17px;border-radius:18px;background:var(--pr);color:var(--onpr);font-weight:600;border:0;font-size:15px;margin:0 6px 8px 0}
 .row{display:flex;gap:8px;margin-bottom:10px}
 .row input{flex:1;min-width:0;padding:12px 14px;border-radius:16px;border:0;background:var(--sf2);color:var(--tx);font-family:inherit}
-.item{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:20px;background:var(--sf);margin-bottom:8px;animation:pop .4s both}
+.item{display:flex;align-items:flex-start;gap:12px;padding:12px;border-radius:20px;background:var(--sf);margin-bottom:8px;animation:pop .4s both;overflow:hidden}
 .item.cur{background:var(--tn)}
-.item b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:600}
-.item .ic{width:42px;height:42px;border-radius:14px;background:var(--pr);color:var(--onpr);display:grid;place-items:center;font-size:17px;overflow:hidden;flex:none}
+.item .mw{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.item b{display:block;font-size:16px;font-weight:600;line-height:1.35;white-space:normal;word-break:break-word}
+.item > b{flex:1;min-width:0}
+.item .acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.item .ic{width:46px;height:46px;border-radius:14px;background:var(--pr);color:var(--onpr);display:grid;place-items:center;font-size:17px;overflow:hidden;flex:none;margin-top:2px}
 .item .ic img{width:100%;height:100%;object-fit:cover;display:block}
-.item{overflow:hidden}
-.item button{background:none;border:0;color:var(--mu);font-size:18px;padding:6px}
-.tag{font-size:11px;color:var(--mu);font-weight:400}
+.item button{background:none;border:0;color:var(--mu);font-size:17px;padding:5px}
+.item .acts button{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;color:var(--mu);background:var(--sf2);border:0;border-radius:12px;padding:7px 11px;cursor:pointer;transition:transform .15s,background .2s}
+.item .acts button:active{transform:scale(.93)}
+.item .acts button svg{width:16px;height:16px}
+.tag{font-size:12.5px;color:var(--mu);font-weight:400}
 .empty{color:var(--mu);text-align:center;padding:30px}
-.note{color:var(--mu);font-size:12px;line-height:1.5;margin-top:10px}
+.note{color:var(--mu);font-size:13.5px;line-height:1.55;margin-top:10px}
 nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:4px;padding:8px;background:#2b2930ee;backdrop-filter:blur(14px);border-radius:30px;box-shadow:0 8px 30px #0008;z-index:50}
-nav button{flex:1;padding:9px 0 7px;border:0;border-radius:22px;background:none;color:var(--mu);font-size:11px;font-weight:600}
+nav button{flex:1;padding:9px 0 7px;border:0;border-radius:22px;background:none;color:var(--mu);font-size:12.5px;font-weight:600}
 nav button span{display:block;font-size:24px;margin-bottom:1px}
 nav button.on{background:var(--pr);color:var(--onpr)}
 .mini{display:none;align-items:center;gap:10px;background:var(--tn);border-radius:20px;padding:10px 14px;margin-bottom:12px}
@@ -80,10 +85,11 @@ nav button.on{background:var(--pr);color:var(--onpr)}
 .video-card .v-side button.v-mut{color:#ffd479}
 
 /* ---------- Лайк / дизлайк в списках ----------*/
-.lk{display:inline-flex;align-items:center;gap:3px;font-size:12px;color:var(--mu);padding:5px 7px;border-radius:12px;background:var(--sf2);border:0;cursor:pointer;flex:none}
-.lk svg{width:14px;height:14px}
-.lk.liked{color:var(--g1);background:#3a3616}
-.lk.disliked{color:#7aa2ff;background:#1b2436}
+.lk{display:inline-flex;align-items:center;gap:5px;font-size:13.5px;font-weight:600;color:var(--mu);padding:7px 11px;border-radius:12px;background:var(--sf2);border:0;cursor:pointer;flex:none;transition:transform .15s,background .2s}
+.lk:active{transform:scale(.93)}
+.lk svg{width:16px;height:16px}
+.lk.liked{color:#ffe14d;background:#3d3817}
+.lk.disliked{color:#8ab4ff;background:#1b2436}
 .fs .fs-actions button.disliked{color:#7aa2ff}
 
 /* ---------- Плейлисты ----------*/
@@ -271,7 +277,7 @@ const B=(a,id,k,i)=>`<button data-a="${escAttr(a)}" data-id="${escAttr(id)}" dat
 const canE=t=>!t.sh||t.mine;
 const tb=t=>(canE(t)?B('cover',t.id,'t','image'):'')+(!t.sh&&t.blob?B('pub',t.id,'t','cloud'):'')+(canE(t)?B('del',t.id,'t','close'):'')+(adminMode?B('edit',t.id,'t','star'):'');
 const vb=v=>(!v.sh?B('pub',v.id,'v','cloud'):'')+(canE(v)?B('del',v.id,'v','close'):'')+(adminMode?B('edit',v.id,'v','star'):'');
-const th=(t,i)=>`<div class="item ${i===idx?'cur':''}" style="animation-delay:${i*35}ms"><div class="ic" data-p="${i}">${(t.cover||t.coverUrl)?'<img alt="" src="'+cu(t)+'">':ic(i===idx&&!au.paused?'note':'play')}</div><b data-p="${i}">${esc(t.name)}${t.author?' <span class="tag">'+esc(t.author)+'</span>':''}${t.sh?' <span class="tag">общий</span>':''}</b>${t.sh?`<button class="lk ${liked(t)?'liked':''}" data-a="like" data-id="${escAttr(t.id)}" data-k="t">${ic('star')}${cnt(t.likes)}</button><button class="lk ${disliked(t)?'disliked':''}" data-a="dislike" data-id="${escAttr(t.id)}" data-k="t">${ic('down')}${cnt(t.dislikes)}</button>`:''}<button class="lk" data-a="pladd" data-id="${escAttr(t.id)}" data-k="t">${ic('add')}</button>${tb(t)}</div>`;
+const th=(t,i)=>`<div class="item ${i===idx?'cur':''}" style="animation-delay:${i*35}ms"><div class="ic" data-p="${i}">${(t.cover||t.coverUrl)?'<img alt="" src="'+cu(t)+'">':ic(i===idx&&!au.paused?'note':'play')}</div><div class="mw"><b data-p="${i}">${esc(t.name)}</b><div class="acts">${t.author?`<span class="tag">${esc(t.author)}</span>`:''}${t.sh?`<span class="tag">· общий</span>`:''}${t.sh?`<button class="lk ${liked(t)?'liked':''}" data-a="like" data-id="${escAttr(t.id)}" data-k="t">${ic('star')}<span>${cnt(t.likes)}</span></button><button class="lk ${disliked(t)?'disliked':''}" data-a="dislike" data-id="${escAttr(t.id)}" data-k="t">${ic('down')}<span>${cnt(t.dislikes)}</span></button>`:''}<button class="lk" data-a="pladd" data-id="${escAttr(t.id)}" data-k="t">${ic('add')}<span>Плейлист</span></button>${tb(t)}</div></div></div>`;
 const toast=m=>{let d=$('toast');if(!d){d=document.createElement('div');d.id='toast';d.className='toast';document.body.appendChild(d)}d.textContent=m;d.style.display=m?'block':'none'};
 async function upl(b){const CH=4*1048576,n=Math.max(1,Math.ceil(b.size/CH));if(b.size>40*1048576)throw new Error('файл больше 40 МБ');
  const r=await fetch('/api/init',{method:'POST',headers:H,body:JSON.stringify({size:b.size,type:b.type,n})});if(!r.ok)throw new Error('сервер не ответил');const {id}=await r.json();
@@ -280,6 +286,7 @@ const post=(p,o,ext)=>fetch('/api/'+p,{method:'POST',headers:Object.assign({},H,
 async function refresh(){
  try{
   let a1=[],a2=[];for(const k of ['tracks','clips']){const r=await fetch('/api/list?kind='+k,{headers:H});if(!r.ok)return;const a=(await r.json()).map(v=>({...v,did:v.id,id:'sh:'+v.id,sh:1,type:k==='tracks'?'url':'video',url:'/api/file/'+v.fileId,coverUrl:v.coverId?'/api/file/'+v.coverId:''}));if(k==='tracks')a1=a;else a2=a}
+  for(const s of a1){if(!s.mine)continue;const loc=items.find(i=>(i.type==='audio'||i.type==='url')&&i.name===s.name&&(i.author||'')===(s.author||'')&&!i.did);if(loc){loc.did=s.did;loc.sh=1;loc.likes=s.likes;loc.dislikes=s.dislikes;loc.liked=s.liked;loc.disliked=s.disliked;await put(loc)}}
   const sig=JSON.stringify([a1,a2]);if(sig===lastSig)return;lastSig=sig;shared=a1;sclips=a2;draw()
  }catch(e){console.log('refresh',e)}
 }
@@ -451,9 +458,10 @@ function draw(){
  const T=tracks();
  if(curId){const found=T.findIndex(t=>t.id===curId);idx=found>=0?found:idx}
  const rows=T.map((t,i)=>({t,i}));
- $('ls').innerHTML=rows.length?rows.map(r=>th(r.t,r.i)).join(''):'<div class="empty">Треков нет</div>';
+ const mine=rows.filter(r=>items.some(x=>x.id===r.t.id));
+ $('ls').innerHTML=mine.length?mine.map(r=>th(r.t,r.i)).join(''):'<div class="empty">Своих треков пока нет — добавь их во вкладке «Треки»</div>';
  $('ls2').innerHTML=rows.length?rows.map(r=>th(r.t,r.i)).join(''):'<div class="empty">Треков нет</div>';
- $('s1').textContent=T.length;$('s3').textContent=plays;
+ $('s1').textContent=mine.length;$('s3').textContent=plays;
  $('pn').textContent=prof.n;$('ph').textContent='@'+prof.h;$('bio').textContent=prof.b;
  drawPls();
 }
