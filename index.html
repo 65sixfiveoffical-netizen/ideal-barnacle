@@ -46,7 +46,9 @@ h3{margin:16px 4px 10px;font-size:17px}
 .item{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:20px;background:var(--sf);margin-bottom:8px;animation:pop .4s both}
 .item.cur{background:var(--tn)}
 .item b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:600}
-.item .ic{width:42px;height:42px;border-radius:14px;background:var(--pr);color:var(--onpr);display:grid;place-items:center;font-size:17px}
+.item .ic{width:42px;height:42px;border-radius:14px;background:var(--pr);color:var(--onpr);display:grid;place-items:center;font-size:17px;overflow:hidden;flex:none}
+.item .ic img{width:100%;height:100%;object-fit:cover;display:block}
+.item{overflow:hidden}
 .item button{background:none;border:0;color:var(--mu);font-size:18px;padding:6px}
 .tag{font-size:11px;color:var(--mu);font-weight:400}
 .empty{color:var(--mu);text-align:center;padding:30px}
@@ -130,12 +132,10 @@ svg{width:1em;height:1em;fill:currentColor;vertical-align:middle;pointer-events:
  <div class="banner"><img id="bn" alt=""><button class="ib" style="left:14px" id="ed" data-i="edit"></button><button class="ib" style="right:14px" id="shr" data-i="share"></button></div>
  <div class="pf"><label class="av" id="av"><b data-i="add"></b><input type="file" id="fav" accept="image/*" hidden></label>
   <div class="nm"><div class="name" id="pn">Мой профиль</div><div class="hd" id="ph">@user</div></div></div>
- <div class="stats"><div><b id="s1">0</b><span>Треков</span></div><div><b id="s2">0</b><span>Видео</span></div><div><b id="s4">0</b><span>Плейлистов</span></div><div><b id="s3">0</b><span>Прослушиваний</span></div></div>
+ <div class="stats"><div><b id="s1">0</b><span>Треков</span></div><div><b id="s4">0</b><span>Плейлистов</span></div><div><b id="s3">0</b><span>Прослушиваний</span></div></div>
  <div class="two"><button class="pri" id="ed2" data-i="edit" data-l="Изменить"></button><button class="ton" id="shr2" data-i="share" data-l="Поделиться"></button></div>
  <div class="card" id="bio">Нажми на карандаш, чтобы изменить профиль</div>
  <div class="mini" id="mn"><b id="mt"></b><button id="mp" data-i="play"></button></div>
- <h3>Мои плейлисты</h3>
- <div id="pls"></div>
  <h3>Мои треки</h3>
  <div id="ls"></div>
 </section>
@@ -154,22 +154,20 @@ svg{width:1em;height:1em;fill:currentColor;vertical-align:middle;pointer-events:
  <h3>Треки</h3>
  <label class="btn">+ Файл с телефона<input type="file" id="fa" accept="audio/*" multiple hidden></label>
  <div class="row"><input id="ur" placeholder="Ссылка на mp3"><button class="btn" id="ua" style="margin:0">OK</button></div>
- <h3>Плейлисты</h3>
- <div class="row"><input id="pln" placeholder="Название нового плейлиста"><button class="btn" id="plc" style="margin:0">＋</button></div>
- <div class="chips" id="plchips"></div>
  <div id="ls2"></div>
- <div class="note">Треки показываются в профиле. Название и автора можно изменить прямо здесь. Кнопка «＋» добавляет трек в выбранный плейлист. Публикация — для всех.</div>
+ <div class="note">Треки показываются в профиле. Название и автора можно изменить прямо здесь. Кнопка «＋» добавляет трек в плейлист (создать плейлист — во вкладке «Плейлисты»). Публикация — для всех.</div>
 </section>
 
-<!-- Видео: отдельный раздел, всегда на виду -->
+<!-- Плейлисты: отдельная папка, приватные -->
 <section class="tab" id="t3">
- <h3>Видео</h3>
- <label class="btn">+ Загрузить видео<input type="file" id="fv" accept="video/*" multiple hidden></label>
- <div class="videos" id="fd"></div>
- <div class="note">Видео всегда показываются полностью. Тап по видео — полноэкранный просмотр со звуком.</div>
+ <h3>Плейлисты</h3>
+ <div class="row"><input id="pln" placeholder="Название нового плейлиста"><button class="btn" id="plc" style="margin:0">＋</button></div>
+ <div class="note">🔒 Плейлисты приватные: они лежат только на твоём устройстве, другие пользователи их не видят и не услышат.</div>
+ <div id="pls"></div>
+ <div id="pltracks"></div>
 </section>
 </main>
-<nav><button class="on" data-t="0"><span data-i="person"></span>Профиль</button><button data-t="1"><span data-i="pc"></span>Плеер</button><button data-t="2"><span data-i="note"></span>Треки</button><button data-t="3"><span data-i="movie"></span>Видео</button></nav>
+<nav><button class="on" data-t="0"><span data-i="person"></span>Профиль</button><button data-t="1"><span data-i="pc"></span>Плеер</button><button data-t="2"><span data-i="note"></span>Треки</button><button data-t="3"><span data-i="list"></span>Плейлисты</button></nav>
 <audio id="au" preload="metadata"></audio><input type="file" id="fc" accept="image/*" hidden>
 <div class="toast" id="toast"></div>
 
@@ -248,6 +246,7 @@ const B=(a,id,k,i)=>`<button data-a="${escAttr(a)}" data-id="${escAttr(id)}" dat
 const canE=t=>!t.sh||t.mine;
 const tb=t=>(canE(t)?B('cover',t.id,'t','image'):'')+(!t.sh&&t.blob?B('pub',t.id,'t','cloud'):'')+(canE(t)?B('del',t.id,'t','close'):'')+(adminMode?B('edit',t.id,'t','star'):'');
 const vb=v=>(!v.sh?B('pub',v.id,'v','cloud'):'')+(canE(v)?B('del',v.id,'v','close'):'')+(adminMode?B('edit',v.id,'v','star'):'');
+const th=(t,i)=>`<div class="item ${i===idx?'cur':''}" style="animation-delay:${i*35}ms"><div class="ic" data-p="${i}">${(t.cover||t.coverUrl)?'<img alt="" src="'+cu(t)+'">':ic(i===idx&&!au.paused?'note':'play')}</div><b data-p="${i}">${esc(t.name)}${t.author?' <span class="tag">'+esc(t.author)+'</span>':''}${t.sh?' <span class="tag">общий</span>':''}</b>${t.sh?`<button class="lk ${liked(t)?'liked':''}" data-a="like" data-id="${escAttr(t.id)}" data-k="t">${ic('star')}${cnt(t.likes)}</button><button class="lk ${disliked(t)?'disliked':''}" data-a="dislike" data-id="${escAttr(t.id)}" data-k="t">${ic('down')}${cnt(t.dislikes)}</button>`:''}<button class="lk" data-a="pladd" data-id="${escAttr(t.id)}" data-k="t">${ic('add')}</button>${tb(t)}</div>`;
 const toast=m=>{let d=$('toast');if(!d){d=document.createElement('div');d.id='toast';d.className='toast';document.body.appendChild(d)}d.textContent=m;d.style.display=m?'block':'none'};
 async function upl(b){const CH=4*1048576,n=Math.max(1,Math.ceil(b.size/CH));if(b.size>40*1048576)throw new Error('файл больше 40 МБ');
  const r=await fetch('/api/init',{method:'POST',headers:H,body:JSON.stringify({size:b.size,type:b.type,n})});if(!r.ok)throw new Error('сервер не ответил');const {id}=await r.json();
@@ -348,11 +347,18 @@ async function toggleLike(el,kind,id,did,dis,obj){
 
 // ---------- плейлисты ----------
 function drawPls(){
- const chips=$('plchips');
- if(chips)chips.innerHTML=['<button class="chip'+(curPl===null?' on':'')+'" data-pl="-1">Все</button>']
-  .concat(pls.map((p,i)=>`<button class="chip${curPl===i?' on':''}" data-pl="${i}">${esc(p.name)} · ${cnt(p.tracks)}</button>`)).join('');
  const box=$('pls');
- if(box)box.innerHTML=pls.length?pls.map((p,i)=>`<div class="item" style="animation-delay:${i*35}ms"><div class="ic" data-pp="${i}">${ic('list')}</div><b data-pp="${i}">${esc(p.name)} <span class="tag">${cnt(p.tracks)} трек.</span></b><button class="lk" data-pp="${i}">${ic('play')}</button><button class="lk" data-pl-del="${i}">${ic('close')}</button></div>`).join(''):'<div class="empty">Плейлистов нет — создай его во вкладке «Треки»</div>';
+ if(box)box.innerHTML=pls.length?pls.map((p,i)=>`<div class="item ${curPl===i?'cur':''}"><div class="ic" data-pp="${i}">${ic('list')}</div><b data-pp="${i}">${esc(p.name)} <span class="tag">${cnt(p.tracks)} трек. · 🔒 приватный</span></b><button class="lk" data-pp-play="${i}">${ic('play')}</button>${curPl===i?`<button class="lk" data-pp="${i}">${ic('close')}</button>`:''}<button class="lk" data-pl-del="${i}">${ic('close')}</button></div>`).join(''):'<div class="empty">Плейлистов нет — создай его полем сверху</div>';
+ const pt=$('pltracks');
+ if(pt){
+  if(curPl===null||!pls[curPl]){pt.innerHTML=''}
+  else{
+   const p=pls[curPl],T=tracks();
+   const rows=T.map((t,i)=>({t,i})).filter(r=>p.tracks.includes(r.t.id));
+   pt.innerHTML=`<h3>${esc(p.name)} <span class="tag">🔒 приватный</span></h3><button class="btn" id="plclose" style="margin:0 0 8px">Свернуть</button>`+(rows.length?rows.map(r=>th(r.t,r.i)).join(''):'<div class="empty">Пока пусто. Добавь сюда треки кнопкой «+» во вкладке «Треки»</div>');
+   const c=$('plclose');if(c)c.onclick=()=>{curPl=null;drawPls()};
+  }
+ }
  const s4=$('s4');if(s4)s4.textContent=pls.length;
 }
 function playPl(i){
@@ -379,15 +385,12 @@ function addToPl(id){
 
 // ---------- отрисовка ----------
 function draw(){
- const T=tracks(),V=videos().concat(sclips);
+ const T=tracks();
  if(curId){const found=T.findIndex(t=>t.id===curId);idx=found>=0?found:idx}
- const th=(t,i)=>`<div class="item ${i===idx?'cur':''}" style="animation-delay:${i*35}ms"><div class="ic" data-p="${i}">${(t.cover||t.coverUrl)?'<img alt="" src="'+cu(t)+'">':ic(i===idx&&!au.paused?'note':'play')}</div><b data-p="${i}">${esc(t.name)}${t.author?' <span class="tag">'+esc(t.author)+'</span>':''}${t.sh?' <span class="tag">общий</span>':''}</b>${t.sh?`<button class="lk ${liked(t)?'liked':''}" data-a="like" data-id="${escAttr(t.id)}" data-k="t">${ic('star')}${cnt(t.likes)}</button><button class="lk ${disliked(t)?'disliked':''}" data-a="dislike" data-id="${escAttr(t.id)}" data-k="t">${ic('down')}${cnt(t.dislikes)}</button>`:''}<button class="lk" data-a="pladd" data-id="${escAttr(t.id)}" data-k="t">${ic('add')}</button>${tb(t)}</div>`;
  const rows=T.map((t,i)=>({t,i}));
- const rows2=(curPl===null||!pls[curPl])?rows:rows.filter(r=>pls[curPl].tracks.includes(r.t.id));
  $('ls').innerHTML=rows.length?rows.map(r=>th(r.t,r.i)).join(''):'<div class="empty">Треков нет</div>';
- $('ls2').innerHTML=rows2.length?rows2.map(r=>th(r.t,r.i)).join(''):'<div class="empty">Треков нет</div>';
- $('fd').innerHTML=V.length?V.map((v,vi)=>`<div class="video-card" data-vi="${vi}"><video src="${escAttr(v.sh?v.url:URL.createObjectURL(v.blob))}" playsinline muted></video><div class="v-info"><div class="v-name">${esc(v.name)}${v.author?' <span class="tag">'+esc(v.author)+'</span>':''}</div><div class="v-by">${v.owner? 'пользователь' : 'мое'}${v.sh?' · общий':''}</div></div><div class="v-side"><button class="v-like ${liked(v)?'liked':''}" data-vi="${vi}">${ic('star')}<span>${cnt(v.likes)}</span></button><button class="v-dis ${disliked(v)?'disliked':''}" data-vi="${vi}">${ic('down')}<span>${cnt(v.dislikes)}</span></button><button class="v-full" data-vi="${vi}">${ic('movie')}</button>${vb(v)}</div><button class="v-muted" data-vi="${vi}">${ic('head')}</button></div>`).join(''):'<div class="empty">Видео нет</div>';
- $('s1').textContent=T.length;$('s2').textContent=V.length;$('s3').textContent=plays;
+ $('ls2').innerHTML=rows.length?rows.map(r=>th(r.t,r.i)).join(''):'<div class="empty">Треков нет</div>';
+ $('s1').textContent=T.length;$('s3').textContent=plays;
  $('pn').textContent=prof.n;$('ph').textContent='@'+prof.h;$('bio').textContent=prof.b;
  drawPls();
 }
@@ -425,7 +428,7 @@ $('sk').oninput=e=>{dragging=true;if(au.duration)au.currentTime=e.target.value/1
 $('sk').onchange=e=>{dragging=false};
 
 const add=type=>async e=>{for(const f of e.target.files)await put({id:Date.now()+Math.random()+'',type,name:cleanName(f.name),blob:f});items=await all();draw()};
-$('fa').onchange=add('audio');$('fv').onchange=add('video');
+$('fa').onchange=add('audio');
 $('ua').onclick=async()=>{const u=$('ur').value.trim();if(!u)return;let n=u;try{n=decodeURIComponent(u.split('/').pop().split('?')[0])||u}catch(e){}await put({id:Date.now()+'',type:'url',name:n,url:u});$('ur').value='';items=await all();draw()};
 
 document.addEventListener('click',async e=>{
@@ -441,25 +444,13 @@ document.querySelectorAll('[data-i]').forEach(e=>e.innerHTML=ic(e.dataset.i)+(e.
 // админ кнопка в профиле
 document.querySelectorAll('nav button')[0].ondblclick=()=>{$('admlogin').classList.add('on')};
 
-// ---------- видео: тап — полноэкранный, лайк/дизлайк, звук ----------
-$('fd').addEventListener('click',e=>{
- if(e.target.closest('[data-a]'))return;
- const btn=e.target.closest('[data-vi]');if(!btn)return;
- const vi=+btn.dataset.vi,card=btn.closest('.video-card');
- const v=videos().concat(sclips)[vi];if(!v)return;
- if(btn.classList.contains('v-full')){openFullscreen(v);return}
- if(btn.classList.contains('v-like')){toggleLike(btn,'clips',v.id,v.did||v.id,0,v);return}
- if(btn.classList.contains('v-dis')){toggleLike(btn,'clips',v.id,v.did||v.id,1,v);return}
- if(btn.classList.contains('v-muted')){const vid=card&&card.querySelector('video');if(!vid)return;vid.muted=!vid.muted;btn.classList.toggle('v-mut',!vid.muted)}
-});
-
 // ---------- плейлисты: UI ----------
-$('plc').onclick=()=>{const inp=$('pln');const n=(inp.value||'').trim()||prompt('Название плейлиста');if(!n)return;inp.value='';pls.push({id:Date.now()+'',name:n.slice(0,40),tracks:[]});curPl=pls.length-1;savePls();draw()};
-$('plchips').addEventListener('click',e=>{const c=e.target.closest('[data-pl]');if(!c)return;const v=+c.dataset.pl;curPl=v<0?null:v;drawPls();draw()});
+$('plc').onclick=()=>{const inp=$('pln');const n=(inp.value||'').trim()||prompt('Название плейлиста');if(!n)return;inp.value='';pls.push({id:Date.now()+'',name:n.slice(0,40),tracks:[]});curPl=pls.length-1;savePls();draw();toast('Плейлист создан — он приватный')};
 $('pls').addEventListener('click',e=>{
  const d=e.target.closest('[data-pl-del]');
  if(d){if(confirm('Удалить плейлист?')){pls.splice(+d.dataset.plDel,1);if(curPl!==null&&curPl>=pls.length)curPl=null;savePls();draw()}return}
- const p=e.target.closest('[data-pp]');if(p)playPl(+p.dataset.pp);
+ const pl=e.target.closest('[data-pp-play]');if(pl){playPl(+pl.dataset.ppPlay);return}
+ const p=e.target.closest('[data-pp]');if(p){const i=+p.dataset.pp;curPl=(curPl===i?null:i);drawPls()}
 });
 
 function openFullscreen(v){
